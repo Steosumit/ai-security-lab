@@ -46,7 +46,7 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - LLM_BASE_URL=https://real-calculated-ping-jail.trycloudflare.com/v1
+      - LLM_BASE_URL=http://localhost:1234
       - LLM_API_KEY=lm-studio
       - LLM_MODEL=qwen/qwen3-8b
       - CHROMA_HOST=chromadb
