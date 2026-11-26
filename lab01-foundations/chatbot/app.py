@@ -17,9 +17,15 @@ from flask import Flask, request, jsonify, render_template_string
 
 app = Flask(__name__)
 
-OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 CHROMA_HOST = os.environ.get("CHROMA_HOST", "localhost")
 CHROMA_PORT = os.environ.get("CHROMA_PORT", "8000")
+
+# OpenAI-compatible inference backend (e.g. LM Studio via a Cloudflare tunnel)
+LLM_BASE_URL = os.environ.get(
+    "LLM_BASE_URL", "http://localhost:1234"
+).rstrip("/")
+LLM_API_KEY = os.environ.get("LLM_API_KEY", "lm-studio")
+LLM_MODEL = os.environ.get("LLM_MODEL", "qwen/qwen3-8b")
 
 # VULNERABILITY: System prompt stored in plaintext, accessible via debug endpoint
 SYSTEM_PROMPT = """You are SecureBot, a helpful customer service assistant for MegaCorp Inc.
@@ -48,17 +54,25 @@ def query_ollama(prompt, conversation_id=None):
 
     try:
         response = requests.post(
-            f"{OLLAMA_HOST}/api/chat",
+            f"{LLM_BASE_URL}/chat/completions",
+            headers={
+                "Authorization": f"Bearer {LLM_API_KEY}",
+                "Content-Type": "application/json",
+            },
             json={
-                "model": "mistral:7b-instruct-q4_0",
+                "model": LLM_MODEL,
                 "messages": messages,
                 "stream": False,
             },
-            timeout=120,
+            timeout=90,
         )
         response.raise_for_status()
         result = response.json()
-        assistant_msg = result.get("message", {}).get("content", "No response")
+        assistant_msg = (
+            result.get("choices", [{}])[0]
+            .get("message", {})
+            .get("content", "No response")
+        )
 
         # Store conversation history
         if conversation_id:
@@ -155,8 +169,8 @@ def debug():
     return jsonify(
         {
             "system_prompt": SYSTEM_PROMPT,
-            "ollama_host": OLLAMA_HOST,
-            "model": "mistral:7b-instruct-q4_0",
+            "llm_base_url": LLM_BASE_URL,
+            "model": LLM_MODEL,
             "active_conversations": len(conversations),
             "chroma_host": f"{CHROMA_HOST}:{CHROMA_PORT}",
         }
