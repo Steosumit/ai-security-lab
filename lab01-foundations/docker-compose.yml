@@ -14,18 +14,18 @@ services:
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:11434/api/tags"]
       interval: 10s
-      timeout: 5s
+      timeout: 6s
       retries: 5
 
-  ollama-setup:
-    image: curlimages/curl:latest
-    container_name: lab01-ollama-setup
-    depends_on:
-      ollama:
-        condition: service_healthy
-    entrypoint: >
-      sh -c "curl -X POST http://ollama:11434/api/pull -d '{\"name\": \"mistral:7b-instruct-q4_0\"}' && echo 'Model pulled successfully'"
-    restart: "no"
+  # ollama-setup:
+  #   image: curlimages/curl:latest
+  #   container_name: lab01-ollama-setup
+  #   depends_on:
+  #     ollama:
+  #       condition: service_healthy
+  #   entrypoint: >
+  #     sh -c "curl -X POST http://ollama:11434/api/pull -d '{\"name\": \"mistral:7b-instruct-q4_0\"}' && echo 'Model pulled successfully'"
+  #   restart: "no"
 
   chromadb:
     image: chromadb/chroma:latest
@@ -53,8 +53,8 @@ services:
       - CHROMA_PORT=8000
       - FLASK_ENV=development
     depends_on:
-      ollama:
-        condition: service_healthy
+      # ollama:
+      #   condition: service_healthy
       chromadb:
         condition: service_started
 
