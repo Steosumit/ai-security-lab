@@ -1,21 +1,22 @@
 
 services:
-  ollama:
-    image: ollama/ollama:latest
-    container_name: lab01-ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama_data:/root/.ollama
-    deploy:
-      resources:
-        limits:
-          memory: 4G
-    healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://localhost:11434/api/tags"]
-      interval: 10s
-      timeout: 6s
-      retries: 5
+
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: lab01-ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         memory: 4G
+  #   healthcheck:
+  #     test: ["CMD", "wget", "-q", "--spider", "http://localhost:11434/api/tags"]
+  #     interval: 10s
+  #     timeout: 6s
+  #     retries: 5
 
   # ollama-setup:
   #   image: curlimages/curl:latest
@@ -70,7 +71,6 @@ services:
     volumes:
       - ./notebooks:/home/jovyan/work
     depends_on:
-      - ollama
       - chromadb
 
 volumes:
