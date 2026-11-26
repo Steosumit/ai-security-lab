@@ -47,12 +47,14 @@ services:
     ports:
       - "5000:5000"
     environment:
-      - LLM_BASE_URL=http://localhost:1234
+      - LLM_BASE_URL=http://host.docker.internal:1234/v1
       - LLM_API_KEY=lm-studio
       - LLM_MODEL=qwen/qwen3-8b
       - CHROMA_HOST=chromadb
       - CHROMA_PORT=8000
       - FLASK_ENV=development
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       # ollama:
       #   condition: service_healthy
